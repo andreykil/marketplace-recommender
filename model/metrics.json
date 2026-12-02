@@ -1,0 +1,12 @@
+{
+  "evaluated_sessions": 1327,
+  "item_knn_hit_rate_at_10": 0.42125,
+  "item_knn_hits": 559,
+  "popularity_hit_rate_at_10": 0.13941,
+  "popularity_hits": 185,
+  "products": 217,
+  "test_clicks": 14148,
+  "test_sessions": 1924,
+  "train_clicks": 151326,
+  "train_sessions": 22102
+}

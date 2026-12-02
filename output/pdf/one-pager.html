@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>NextItem — Рекомендательная система для маркетплейса одежды</title>
+<style>
+  @page { size: A4; margin: 0 }
+  * { box-sizing: border-box }
+  :root {
+    --paper: #faf9f4;
+    --ink: #153832;
+    --green: #116c59;
+    --muted: #3e645c;
+    --rule: #b6ccc2;
+    --panel: #124c42;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body { margin: 0; color: var(--ink); font: 11.6pt/1.36 Arial, sans-serif }
+  main { width: 210mm; min-height: 296.8mm; margin: auto; padding: 11mm 15mm 6mm; background: var(--paper) }
+  @media screen {
+    body { background: #dce5df; padding: 18px 0 }
+    main { box-shadow: 0 2px 12px #16352f22 }
+  }
+  h1, h2, p, figure { margin: 0 }
+  header { border-top: 3px solid var(--green); padding-top: 3.5mm; margin-bottom: 3mm }
+  h1 { font: bold 40pt/1.05 Georgia, serif; letter-spacing: -1.2pt; margin-bottom: 1.5mm }
+  header p { color: var(--green); font-size: 16pt; font-weight: bold; line-height: 1.2 }
+  .lead { font-size: 14pt; line-height: 1.36; text-wrap: pretty }
+  figure { margin-top: 6mm }
+  figcaption { margin-bottom: 2.5mm; font-size: 15pt; font-weight: bold; line-height: 1.2 }
+  code { font: 10.2pt Menlo, Consolas, monospace; color: var(--green) }
+  svg { width: 100%; display: block; background: var(--panel); font-family: Arial, sans-serif }
+  svg .node { fill: #1c5a4f; stroke: #70a799; stroke-width: 1.15 }
+  svg .icon { stroke: #a1e9ca; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; fill: none }
+  svg text { fill: #f5fbf7; text-anchor: middle; font-size: 14.5px }
+  svg .name { font-size: 18px; font-weight: bold }
+  svg .storage { fill: var(--ink) }
+  svg .wire { fill: none; stroke: #9ce3c1; stroke-width: 1.8; stroke-linejoin: round; marker-end: url(#arrow) }
+  svg .label { font-size: 13.5px; fill: #dcf4e7 }
+  .details { margin-top: 1.7mm }
+  section { display: grid; grid-template-columns: 45mm 1fr; gap: 5mm; align-items: start; padding: 4mm 0 }
+  section + section { border-top: 1px solid var(--rule) }
+  h2 { font-size: 13pt; line-height: 1.24; color: var(--green); text-wrap: balance }
+  section p { text-wrap: pretty }
+  .performance { background: #e2efe7; align-items: center; padding: 4mm; grid-template-columns: 41mm 1fr; gap: 5mm }
+  .performance h2 { font-size: 10.5pt; color: var(--ink); font-weight: normal }
+  .performance strong { display: block; font-size: 17pt; margin-top: 1mm; color: var(--green) }
+  .performance p { font-size: 11pt }
+  footer { margin-top: 4mm; font-size: 9.5pt; color: var(--muted) }
+  a { color: inherit; text-underline-offset: 2px; text-decoration-color: #709689 }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>NextItem</h1>
+    <p>Рекомендательная система для маркетплейса одежды</p>
+  </header>
+  <p class="lead">Сервис помогает покупателю выбрать, что посмотреть дальше. После каждого просмотра он предлагает до десяти товаров. Цель магазина — увеличить долю сессий с переходом из подборки.</p>
+
+  <figure>
+    <figcaption>Архитектура сервиса</figcaption>
+    <svg viewBox="0 0 680 328" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="diagram-title diagram-desc">
+      <title id="diagram-title">От просмотра товара до персональной подборки</title>
+      <desc id="diagram-desc">Streamlit отправляет запрос в Kafka. Сервис на Python получает историю и рейтинг из PostgreSQL, выполняет инференс и сохраняет результат в базе. Streamlit читает оттуда подборку и историю. Airflow обновляет рейтинг в PostgreSQL, а Grafana читает метрики.</desc>
+      <defs>
+        <marker id="arrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto-start-reverse" markerUnits="userSpaceOnUse">
+          <path d="M0 0 8 4 0 8Z" fill="#9ce3c1"/>
+        </marker>
+      </defs>
+
+      <!-- Запрос, чтение истории и запись результата -->
+      <path class="wire" d="M202 57 H246"/>
+      <path class="wire" d="M430 57 H474"/>
+      <path class="wire" d="M235 163 H92 Q83 163 83 154 V96"/>
+      <text class="label" x="157" y="139">Подборка</text>
+      <text class="label" x="157" y="155">и история</text>
+      <path class="wire" d="M445 146 H580 Q589 146 589 137 V96"/>
+      <text class="label" x="517" y="137">История и рейтинг</text>
+      <path class="wire" d="M629 92 V176 Q629 185 620 185 H449"/>
+      <text class="label" x="536" y="176">Просмотр и подборка</text>
+
+      <!-- Чтение данных для дашборда и двусторонний обмен с Airflow -->
+      <path class="wire" d="M281 200 V212 Q281 221 272 221 H178 Q169 221 169 230 V239"/>
+      <path class="wire" marker-start="url(#arrow)" d="M399 204 V212 Q399 221 408 221 H502 Q511 221 511 230 V239"/>
+
+      <g transform="translate(22 22)">
+        <rect class="node" width="180" height="70" rx="8"/>
+        <g class="icon" transform="translate(27 14)">
+          <rect x="1" y="2" width="22" height="18" rx="2.5"/>
+          <path d="M1 8H23 M5 5H6 M9 5H10 M6 12H12 M6 16H17"/>
+        </g>
+        <text class="name" x="108" y="32">Streamlit</text>
+        <text x="90" y="54">Каталог товаров</text>
+      </g>
+      <g transform="translate(250 22)">
+        <rect class="node" width="180" height="70" rx="8"/>
+        <g class="icon" transform="translate(44 14)">
+          <path d="M1 3H25 M1 19H25"/>
+          <rect x="2" y="7" width="4" height="8" rx="1"/>
+          <rect x="10" y="7" width="4" height="8" rx="1"/>
+          <rect x="18" y="7" width="4" height="8" rx="1"/>
+        </g>
+        <text class="name" x="108" y="32">Kafka</text>
+        <text x="90" y="54">Очередь запросов</text>
+      </g>
+      <g transform="translate(478 22)">
+        <rect class="node" width="180" height="70" rx="8"/>
+        <g class="icon" transform="translate(39 14)">
+          <circle cx="4" cy="4" r="3"/><circle cx="4" cy="18" r="3"/>
+          <circle cx="21" cy="11" r="3"/><path d="M7 5L18 10 M7 17L18 12 M4 7V15"/>
+        </g>
+        <text class="name" x="108" y="32">Python</text>
+        <text x="90" y="54">Инференс item-kNN</text>
+      </g>
+      <g transform="translate(235 126)">
+        <rect width="210" height="74" rx="8" fill="#c6f2da"/>
+        <g class="icon" transform="translate(33 13)" style="stroke:#135849">
+          <ellipse cx="11" cy="5" rx="10" ry="4"/>
+          <path d="M1 5V19 C1 25 21 25 21 19 V5 M1 12 C1 18 21 18 21 12"/>
+        </g>
+        <text class="name storage" x="122" y="32">PostgreSQL</text>
+        <text class="storage" x="105" y="56">Просмотры и подборки</text>
+      </g>
+      <g transform="translate(22 243)">
+        <rect class="node" width="294" height="65" rx="8"/>
+        <g class="icon" transform="translate(89 12)">
+          <path d="M1 2V21H23 M6 16V12 M12 16V4 M18 16V8"/>
+        </g>
+        <text class="name" x="164" y="30">Grafana</text>
+        <text x="147" y="51">Число подборок и возраст витрины</text>
+      </g>
+      <g transform="translate(364 243)">
+        <rect class="node" width="294" height="65" rx="8"/>
+        <g class="icon" transform="translate(94 12)">
+          <circle cx="11" cy="11" r="10"/><path d="M11 5V11L16 14"/>
+        </g>
+        <text class="name" x="164" y="30">Airflow</text>
+        <text x="147" y="51">Обновление рейтинга каждые 5 минут</text>
+      </g>
+    </svg>
+  </figure>
+
+  <div class="details">
+    <section>
+      <h2>Данные и&nbsp;модель</h2>
+      <p>В наборе UCI — 165&nbsp;474 клика по 217 товарам. Модель item-kNN обучена на 22&nbsp;102 сессиях и входит в образ Docker. По пяти последним разным карточкам она подбирает похожие товары и исключает уже просмотренные.</p>
+    </section>
+    <section>
+      <h2>Асинхронный инференс</h2>
+      <p>Kafka сохраняет порядок событий каждого посетителя. Воркер строит подборку и подтверждает обработку запроса только после записи в базу. По <code>request_id</code> Streamlit находит ответ, а PostgreSQL исключает дубли при повторной доставке.</p>
+    </section>
+    <section>
+      <h2>ETL по&nbsp;расписанию</h2>
+      <p>Airflow считает просмотры за последние 24&nbsp;часа и обновляет витрину популярности. По ней сервис формирует подборки для новых посетителей и дополняет персональные рекомендации.</p>
+    </section>
+  </div>
+  <section class="performance">
+    <h2>Пропускная способность<strong>241 запрос/с</strong></h2>
+    <p>В локальном тесте один воркер обработал 200&nbsp;запросов одного посетителя за 0,830&nbsp;с. Время измеряли от отправки первого события в Kafka до записи последней подборки в PostgreSQL.</p>
+  </section>
+  <footer>
+    Данные · <a href="https://doi.org/10.24432/C5QK7X">UCI Clickstream Data for Online Shopping</a>
+  </footer>
+</main>
+</body>
+</html>
